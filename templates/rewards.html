@@ -1,0 +1,513 @@
+{% extends "base.html" %}
+
+{% block title %}My Rewards - EcoWell{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gold-gradient: linear-gradient(135deg, #fad961 0%, #f76b1c 100%);
+        --silver-gradient: linear-gradient(135deg, #a8e6cf 0%, #d4edf5 100%);
+        --bronze-gradient: linear-gradient(135deg, #dd5e89 0%, #f7bb97 100%);
+        --diamond-gradient: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+        --ruby-gradient: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+        --emerald-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .rewards-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #f03e3e 100%);
+        padding: 40px 20px;
+        border-radius: 30px;
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 40px rgba(255, 107, 107, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .rewards-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Main Points Card */
+    .main-points-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 30px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .main-points-card::after {
+        content: '⭐';
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        font-size: 150px;
+        opacity: 0.1;
+        transform: rotate(15deg);
+    }
+
+    .points-value {
+        font-size: 6rem;
+        font-weight: bold;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+        line-height: 1;
+        margin: 20px 0;
+    }
+
+    .points-label {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+        opacity: 0.9;
+    }
+
+    /* Category Cards */
+    .category-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 25px;
+        padding: 25px;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        transition: transform 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .category-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .category-card:hover::before {
+        opacity: 1;
+    }
+
+    .category-icon {
+        font-size: 3.5rem;
+        margin-bottom: 15px;
+    }
+
+    .category-points {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin: 15px 0;
+    }
+
+    .category-badge {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: bold;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Level Card */
+    .level-card {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        margin: 30px 0;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 40px rgba(67, 233, 123, 0.3);
+    }
+
+    .level-title {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .progress-container {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 5px;
+        margin: 20px 0;
+    }
+
+    .progress-bar-custom {
+        background: linear-gradient(90deg, #fad961, #f76b1c);
+        border-radius: 15px;
+        padding: 10px;
+        color: white;
+        font-weight: bold;
+        text-align: center;
+        transition: width 0.5s ease;
+    }
+
+    .level-stats {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.1rem;
+    }
+
+    /* Achievements Grid */
+    .achievements-title {
+        color: white;
+        font-size: 2rem;
+        margin: 40px 0 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .achievement-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 20px;
+        padding: 20px;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        height: 100%;
+        text-align: center;
+    }
+
+    .achievement-card.locked {
+        opacity: 0.5;
+        filter: grayscale(70%);
+    }
+
+    .achievement-card.achieved {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.3) 100%);
+        border-color: #ffd700;
+    }
+
+    .achievement-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+    }
+
+    .achievement-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .achievement-points {
+        background: var(--gold-gradient);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        display: inline-block;
+        font-size: 0.9rem;
+        font-weight: bold;
+    }
+
+    /* Activity Feed */
+    .activity-feed {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 30px;
+        margin-top: 30px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .activity-title {
+        color: white;
+        font-size: 1.8rem;
+        margin-bottom: 25px;
+    }
+
+    .activity-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-left: 5px solid #ffd700;
+        color: white;
+        transition: transform 0.2s ease;
+    }
+
+    .activity-item:hover {
+        transform: translateX(5px);
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-points {
+        background: var(--gold-gradient);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-weight: bold;
+    }
+
+    .activity-time {
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+    /* Redeem Section */
+    .redeem-section {
+        background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        margin-top: 30px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 40px rgba(255, 8, 68, 0.3);
+    }
+
+    .redeem-title {
+        font-size: 2rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .redeem-card {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 20px;
+        height: 100%;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .redeem-card:hover {
+        transform: translateY(-5px);
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .redeem-points {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .redeem-btn {
+        background: white;
+        color: #ff0844;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 50px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .redeem-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .redeem-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="rewards-header">
+        <h1 class="display-4"><i class="fas fa-trophy me-3"></i>Rewards Gallery</h1>
+        <p class="lead">Your journey to better health, rewarded!</p>
+    </div>
+
+    <!-- Main Points Card -->
+    <div class="main-points-card">
+        <i class="fas fa-star fa-4x mb-3"></i>
+        <div class="points-label">TOTAL REWARD POINTS</div>
+        <div class="points-value">{{ points }}</div>
+        <p>Keep going! Every healthy choice adds up</p>
+    </div>
+
+    <!-- Points Breakdown -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="category-card text-center">
+                <div class="category-icon">🏃</div>
+                <h4>Activity Points</h4>
+                <div class="category-points">{{ activity_points|default(points) }}</div>
+                <span class="category-badge">
+                    <i class="fas fa-calendar me-1"></i>From workouts
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="category-card text-center">
+                <div class="category-icon">🥗</div>
+                <h4>Diet Points</h4>
+                <div class="category-points">{{ diet_points|default(points) }}</div>
+                <span class="category-badge">
+                    <i class="fas fa-utensils me-1"></i>From meal plans
+                </span>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="category-card text-center">
+                <div class="category-icon">❤️</div>
+                <h4>Fitness Points</h4>
+                <div class="category-points">{{ fit_points|default(points) }}</div>
+                <span class="category-badge">
+                    <i class="fas fa-heartbeat me-1"></i>From Google Fit
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Progress -->
+    <div class="level-card">
+        <div class="level-title">
+            <i class="fas fa-chart-line me-3"></i>Level Progress
+        </div>
+        {% set level = (points / 100)|round|int + 1 %}
+        {% set next_level_points = (level * 100) %}
+        {% set progress = (points % 100) %}
+        <div class="progress-container">
+            <div class="progress-bar-custom" style="width: {{ progress }}%">
+                Level {{ level }} - {{ progress }}%
+            </div>
+        </div>
+        <div class="level-stats">
+            <span><i class="fas fa-flag me-1"></i>Current Level: {{ level }}</span>
+            <span><i class="fas fa-star me-1"></i>{{ next_level_points - points }} points to next level</span>
+        </div>
+    </div>
+
+   
+
+    <!-- Recent Activity -->
+    <div class="activity-feed">
+        <h3 class="activity-title"><i class="fas fa-history me-3"></i>Recent Activity</h3>
+
+        <!-- Static activity items (these won't freeze the browser) -->
+        <div class="activity-item d-flex align-items-center">
+            <div class="activity-icon" style="background: var(--gold-gradient);">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="activity-content">
+                <div class="d-flex justify-content-between">
+                    <span><strong>Followed diet plan</strong></span>
+                    <span class="activity-points">+1</span>
+                </div>
+                <div class="activity-time">Today</div>
+            </div>
+        </div>
+
+        <div class="activity-item d-flex align-items-center">
+            <div class="activity-icon" style="background: var(--emerald-gradient);">
+                <i class="fas fa-sync-alt"></i>
+            </div>
+            <div class="activity-content">
+                <div class="d-flex justify-content-between">
+                    <span><strong>Synced Google Fit</strong></span>
+                    <span class="activity-points">+5</span>
+                </div>
+                <div class="activity-time">Yesterday</div>
+            </div>
+        </div>
+
+        <div class="activity-item d-flex align-items-center">
+            <div class="activity-icon" style="background: var(--diamond-gradient);">
+                <i class="fas fa-running"></i>
+            </div>
+            <div class="activity-content">
+                <div class="d-flex justify-content-between">
+                    <span><strong>Logged activity</strong></span>
+                    <span class="activity-points">+1</span>
+                </div>
+                <div class="activity-time">2 days ago</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Redeem Points -->
+    <div class="redeem-section">
+        <h2 class="redeem-title"><i class="fas fa-gift me-3"></i>Redeem Your Points</h2>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="redeem-card text-center">
+                    <i class="fas fa-tag fa-3x mb-3"></i>
+                    <h5>10% Off Coupon</h5>
+                    <div class="redeem-points">50 points</div>
+                    <button class="redeem-btn" {% if points < 50 %}disabled{% endif %}>
+                        Redeem
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="redeem-card text-center">
+                    <i class="fas fa-crown fa-3x mb-3"></i>
+                    <h5>Premium Month</h5>
+                    <div class="redeem-points">200 points</div>
+                    <button class="redeem-btn" {% if points < 200 %}disabled{% endif %}>
+                        Redeem
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="redeem-card text-center">
+                    <i class="fas fa-gem fa-3x mb-3"></i>
+                    <h5>Gift Card</h5>
+                    <div class="redeem-points">500 points</div>
+                    <button class="redeem-btn" {% if points < 500 %}disabled{% endif %}>
+                        Redeem
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

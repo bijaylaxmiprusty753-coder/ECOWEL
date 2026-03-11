@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Login - EcoWell{% endblock %}
+
+{% block content %}
+<style>
+    .login-container {
+        max-width: 450px;
+        margin: 50px auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .login-header h2 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .login-header p {
+        color: #666;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #555;
+        font-weight: 500;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .login-btn {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .register-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .register-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .register-link a:hover {
+        text-decoration: underline;
+    }
+
+    .test-credentials {
+        margin-top: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+        border-radius: 15px;
+    }
+
+    .test-credentials h4 {
+        color: #333;
+        margin-bottom: 15px;
+    }
+
+    .cred-box {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .cred-box p {
+        margin: 5px 0;
+        color: #555;
+    }
+
+    .cred-box span {
+        color: #667eea;
+        font-weight: bold;
+        background: rgba(102, 126, 234, 0.1);
+        padding: 3px 8px;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="login-container">
+    <div class="login-header">
+        <h2>Welcome Back! 👋</h2>
+        <p>Login to continue your wellness journey</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+            <label><i class="fas fa-envelope" style="color: #667eea;"></i> Email</label>
+            <input type="email" name="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fas fa-lock" style="color: #667eea;"></i> Password</label>
+            <input type="password" name="password" ZZplaceholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+    </form>
+
+    <div class="register-link">
+        <p>Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+    </div>
+
+    <div class="test-credentials">
+        <h4><i class="fas fa-flask" style="color: #667eea;"></i> Test Credentials</h4>
+        <div class="cred-box">
+            <p><i class="fas fa-envelope"></i> <span>test@test.com</span></p>
+            <p><i class="fas fa-lock"></i> <span>password123</span></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

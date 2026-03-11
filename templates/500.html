@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - EcoWell{% endblock %}
+
+{% block content %}
+<style>
+    .error-page {
+        min-height: 70vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border-radius: 30px;
+        padding: 50px;
+        margin: 30px 0;
+        color: white;
+        box-shadow: 0 20px 40px rgba(240, 147, 251, 0.3);
+    }
+
+    .error-code {
+        font-size: 8rem;
+        font-weight: bold;
+        text-shadow: 5px 5px 0 rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        line-height: 1;
+    }
+
+    .error-message {
+        font-size: 2rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .error-description {
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+        opacity: 0.8;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .back-home-btn {
+        background: white;
+        color: #f5576c;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .back-home-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        color: #f5576c;
+        background: white;
+    }
+
+    .emoji-large {
+        font-size: 5rem;
+        margin-bottom: 20px;
+    }
+
+    .retry-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 2px solid white;
+        padding: 15px 40px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        margin-left: 15px;
+    }
+
+    .retry-btn:hover {
+        background: white;
+        color: #f5576c;
+        transform: translateY(-3px);
+    }
+</style>
+
+<div class="container">
+    <div class="error-page">
+        <div>
+            <div class="emoji-large">😓</div>
+            <div class="error-code">500</div>
+            <div class="error-message">Server Error</div>
+            <div class="error-description">
+                Something went wrong on our end. We're working to fix it!
+            </div>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="back-home-btn">
+                    <i class="fas fa-home me-2"></i>Dashboard
+                </a>
+                <a href="javascript:location.reload()" class="retry-btn">
+                    <i class="fas fa-sync-alt me-2"></i>Try Again
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

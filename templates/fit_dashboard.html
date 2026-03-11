@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Google Fit Integration - EcoWell{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header with gradient background -->
+    <div class="help-header"
+        style="background: linear-gradient(135deg, #34a853 0%, #0f9d58 100%); padding: 30px; border-radius: 15px; color: white; margin-bottom: 30px;">
+        <h1><i class="fas fa-heartbeat me-3"></i>Google Fit Integration</h1>
+        <p>Connect your Google Fit account to automatically track your activities</p>
+    </div>
+
+    <!-- Connection Status Card -->
+    <div class="card mb-4" style="border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <div class="me-4">
+                    {% if is_connected %}
+                    <span style="font-size: 3rem; color: #34a853;">✓</span>
+                    {% else %}
+                    <span style="font-size: 3rem; color: #ea4335;">✗</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <h3>Connection Status</h3>
+                    {% if is_connected %}
+                    <p class="text-success mb-2">✓ Connected to Google Fit</p>
+                    <p class="text-muted">Your activity data is being synced automatically</p>
+                    {% else %}
+                    <p class="text-danger mb-2">✗ Not connected</p>
+                    <p class="text-muted">Connect to Google Fit to automatically track steps, calories, and more</p>
+                    {% endif %}
+                </div>
+                <div class="ms-auto">
+                    {% if is_connected %}
+                    <a href="{{ url_for('fit_sync') }}" class="btn btn-success me-2">
+                        <i class="fas fa-sync-alt"></i> Sync Now
+                    </a>
+                    <a href="{{ url_for('fit_disconnect') }}" class="btn btn-outline-danger"
+                        onclick="return confirm('Disconnect Google Fit? Your data will remain in EcoWell.')">
+                        <i class="fas fa-unlink"></i> Disconnect
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('fit_connect') }}" class="btn btn-success">
+                        <i class="fas fa-link"></i> Connect Google Fit
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if is_connected %}
+    <!-- Steps Data Chart -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card" style="border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-shoe-prints me-2"></i>Daily Steps (Last 7 Days)</h5>
+                </div>
+                <div class="card-body">
+                    {% if steps_data %}
+                    <canvas id="stepsChart" width="400" height="300"></canvas>
+                    <div class="mt-4">
+                        <h6>Summary:</h6>
+                        <ul class="list-group">
+                            {% set total_steps = steps_data|sum(attribute='steps') %}
+                            {% set avg_steps = total_steps / steps_data|length %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total Steps
+                                <span class="badge bg-success rounded-pill">{{ total_steps|int }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Daily Average
+                                <span class="badge bg-info rounded-pill">{{ avg_steps|int }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No steps data available. Sync to fetch data.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Calories Data Chart -->
+        <div class="col-md-6">
+            <div class="card" style="border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fas fa-fire me-2"></i>Daily Calories (Last 7 Days)</h5>
+                </div>
+                <div class="card-body">
+                    {% if calories_data %}
+                    <canvas id="caloriesChart" width="400" height="300"></canvas>
+                    <div class="mt-4">
+                        <h6>Summary:</h6>
+                        <ul class="list-group">
+                            {% set total_calories = calories_data|sum(attribute='calories') %}
+                            {% set avg_calories = total_calories / calories_data|length %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total Calories
+                                <span class="badge bg-warning rounded-pill">{{ total_calories|int }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Daily Average
+                                <span class="badge bg-info rounded-pill">{{ avg_calories|int }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No calories data available. Sync to fetch data.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Log Table -->
+    <div class="card" style="border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-table me-2"></i>Detailed Activity Log</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Steps</th>
+                            <th>Calories</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if steps_data %}
+                        {% for item in steps_data %}
+                        <tr>
+                            <td>{{ item.date }}</td>
+                            <td>{{ item.steps }}</td>
+                            <td>
+                                {% set calories = calories_data|selectattr('date', 'equalto', item.date)|first %}
+                                {{ calories.calories if calories else 'N/A' }}
+                            </td>
+                            <td>
+                                {% if item.steps > 0 %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- How it works section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light" style="border-radius: 15px;">
+                <div class="card-body">
+                    <h4><i class="fas fa-info-circle me-2"></i>How Google Fit Integration Works</h4>
+                    <div class="row mt-4">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span style="font-size: 2.5rem; color: #4285f4;">1</span>
+                            </div>
+                            <h5>Connect</h5>
+                            <p class="text-muted">Click "Connect Google Fit" and authorize access to your fitness data
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span style="font-size: 2.5rem; color: #34a853;">2</span>
+                            </div>
+                            <h5>Sync</h5>
+                            <p class="text-muted">Your steps and calories are automatically synced to EcoWell</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <span style="font-size: 2.5rem; color: #ea4335;">3</span>
+                            </div>
+                            <h5>Earn Rewards</h5>
+                            <p class="text-muted">Get 5 reward points every time you sync your fitness data</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js for visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        {% if steps_data and steps_data | length > 0 %}
+        // Steps Chart
+        const stepsCtx = document.getElementById('stepsChart').getContext('2d');
+        const stepsLabels = {{ steps_data| map(attribute = 'date') | list | tojson
+    }};
+    const stepsValues = {{ steps_data| map(attribute = 'steps') | list | tojson }};
+
+    new Chart(stepsCtx, {
+        type: 'bar',
+        data: {
+            labels: stepsLabels,
+            datasets: [{
+                label: 'Daily Steps',
+                data: stepsValues,
+                backgroundColor: 'rgba(52, 168, 83, 0.5)',
+                borderColor: 'rgba(52, 168, 83, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+
+    {% if calories_data and calories_data | length > 0 %}
+    // Calories Chart
+    const caloriesCtx = document.getElementById('caloriesChart').getContext('2d');
+    const caloriesLabels = {{ calories_data| map(attribute = 'date') | list | tojson }};
+    const caloriesValues = {{ calories_data| map(attribute = 'calories') | list | tojson }};
+
+    new Chart(caloriesCtx, {
+        type: 'line',
+        data: {
+            labels: caloriesLabels,
+            datasets: [{
+                label: 'Daily Calories',
+                data: caloriesValues,
+                backgroundColor: 'rgba(251, 188, 5, 0.2)',
+                borderColor: 'rgba(251, 188, 5, 1)',
+                borderWidth: 2,
+                tension: 0.1,
+                fill: true
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    {% endif %}
+});
+</script>
+
+<!-- Add Font Awesome if not already in base.html -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

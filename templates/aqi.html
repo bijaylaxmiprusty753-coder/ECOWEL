@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Air Quality Index - EcoWell{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+
+    .aqi-container {
+        padding: 20px 0;
+    }
+
+    .aqi-header {
+        background: linear-gradient(135deg, #ff6b6b 0%, #f03e3e 100%);
+        padding: 40px 20px;
+        border-radius: 30px;
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        box-shadow: 0 20px 40px rgba(255, 107, 107, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .main-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        margin-bottom: 30px;
+    }
+
+    .aqi-value {
+        font-size: 8rem;
+        font-weight: bold;
+        text-align: center;
+        line-height: 1;
+        margin: 20px 0;
+        text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+    }
+
+    .aqi-name {
+        font-size: 2.5rem;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .weather-info {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 20px;
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        text-align: center;
+    }
+
+    .pollutant-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+    }
+
+    .pollutant-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        border-radius: 20px;
+        padding: 20px;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .pollutant-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .pollutant-value {
+        font-size: 2rem;
+        font-weight: bold;
+        margin: 10px 0;
+    }
+
+    .progress {
+        height: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        margin: 15px 0;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #84fab0, #8fd3f4);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
+
+    .health-tips {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 30px;
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        margin-top: 30px;
+    }
+
+    .tip-item {
+        padding: 12px;
+        margin: 8px 0;
+        border-left: 4px solid #84fab0;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 0 10px 10px 0;
+    }
+
+    .error-message {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 15px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .location-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 25px;
+        border-radius: 50px;
+        margin-top: 15px;
+        font-size: 1.1rem;
+    }
+</style>
+
+<div class="container aqi-container">
+    <!-- Header -->
+    <div class="aqi-header">
+        <h1 class="display-4"><i class="fas fa-wind me-3"></i>Air Quality Index</h1>
+        <div class="location-badge">
+            <i class="fas fa-map-marker-alt me-2"></i>
+            {{ location }}
+        </div>
+    </div>
+
+    <!-- Error Message (if any) -->
+    {% if error %}
+    <div class="error-message">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Main AQI Card -->
+    <div class="main-card text-center">
+        <div style="font-size: 5rem;">{{ aqi_info.icon }}</div>
+        <div class="aqi-value">{{ aqi_value }}</div>
+        <div class="aqi-name">{{ aqi_info.name }}</div>
+        <p class="lead">Current Air Quality</p>
+
+        <div class="weather-info">
+            <div>
+                <i class="fas fa-temperature-high fa-2x mb-2" style="color: #ff9a9e;"></i>
+                <h3>{{ temperature }}°C</h3>
+                <p>Temperature</p>
+            </div>
+            <div>
+                <i class="fas fa-tint fa-2x mb-2" style="color: #6B73FF;"></i>
+                <h3>{{ humidity }}%</h3>
+                <p>Humidity</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pollutant Levels -->
+    <h2 class="text-white mb-4"><i class="fas fa-flask me-3"></i>Pollutant Levels</h2>
+    <div class="pollutant-grid">
+        {% for p in pollutants %}
+        <div class="pollutant-card">
+            <div class="pollutant-name">{{ p.name }}</div>
+            <div class="pollutant-value">{{ p.value }} <small>{{ p.unit }}</small></div>
+            <div class="progress">
+                {% set percentage = (p.value / p.limit * 100)|round %}
+                <div class="progress-bar" style="width: {{ percentage if percentage <= 100 else 100 }}%"></div>
+            </div>
+            <div class="d-flex justify-content-between">
+                <span>Safe: ≤{{ p.limit }}</span>
+                <span>Current: {{ "%.0f"|format(percentage) }}%</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Health Recommendations -->
+    <div class="health-tips">
+        <h3 class="mb-4"><i class="fas fa-heartbeat me-3" style="color: #ff6b6b;"></i>Health Recommendations</h3>
+
+        {% if aqi_value <= 2 %} <div class="tip-item">
+            <i class="fas fa-check-circle text-success me-2"></i>
+            Air quality is good. Perfect for outdoor activities!
+    </div>
+    {% elif aqi_value == 3 %}
+    <div class="tip-item">
+        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+        Sensitive individuals should limit prolonged outdoor exertion.
+    </div>
+    {% else %}
+    <div class="tip-item">
+        <i class="fas fa-exclamation-circle text-danger me-2"></i>
+        Avoid outdoor activities. Wear a mask if going out.
+    </div>
+    {% endif %}
+
+    <div class="tip-item">
+        <i class="fas fa-check-circle text-success me-2"></i>
+        Keep windows closed if you have respiratory conditions.
+    </div>
+    <div class="tip-item">
+        <i class="fas fa-check-circle text-success me-2"></i>
+        Use air purifiers indoors for better air quality.
+    </div>
+    <div class="tip-item">
+        <i class="fas fa-check-circle text-success me-2"></i>
+        Stay hydrated and take breaks if working outdoors.
+    </div>
+</div>
+</div>
+<script>
+    // Get user's location and reload with coordinates
+    document.addEventListener('DOMContentLoaded', function () {
+        // Only request location if we're using default coordinates
+        const currentLat = '{{ lat }}';
+        const currentLon = '{{ lon }}';
+
+        if (currentLat === '28.7041' && currentLon === '77.1025' && navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    // Redirect to same page with coordinates
+                    window.location.href = `{{ url_for('aqi') }}?lat=${lat}&lon=${lon}`;
+                },
+                function (error) {
+                    console.log('Using default location');
+                }
+            );
+        }
+    });
+</script>
+{% endblock %}
